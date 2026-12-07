@@ -39,6 +39,42 @@ class PrestamoPersistencia
         return $resultado->fetch_all(MYSQLI_ASSOC);
     }
 
+    public function obtenerPorId(int $prestamoId): ?array
+    {
+        $sql = "SELECT * FROM prestamos WHERE id = ? LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+
+        if (!$stmt) {
+            return null;
+        }
+
+        $stmt->bind_param("i", $prestamoId);
+        $stmt->execute();
+        $resultado = $stmt->get_result();
+        $fila = $resultado ? $resultado->fetch_assoc() : null;
+        $stmt->close();
+
+        return $fila ?: null;
+    }
+
+    public function tienePrestamoActivo(int $materialId): bool
+    {
+        $sql = "SELECT id FROM prestamos WHERE material_id = ? AND estado = 'activo' LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+
+        if (!$stmt) {
+            return false;
+        }
+
+        $stmt->bind_param("i", $materialId);
+        $stmt->execute();
+        $resultado = $stmt->get_result();
+        $existe = $resultado && $resultado->num_rows > 0;
+        $stmt->close();
+
+        return $existe;
+    }
+
     public function registrar(int $estudianteId, int $materialId, string $fechaPrestamo): bool
     {
         $sql = "INSERT INTO prestamos (estudiante_id, material_id, fecha_prestamo, estado)

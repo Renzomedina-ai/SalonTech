@@ -36,12 +36,19 @@ class MaterialLogica
             ];
         }
 
+        if ($this->persistencia->existeCodigo($codigo)) {
+            return [
+                "ok" => false,
+                "mensaje" => "Ya existe un material registrado con el código {$codigo}."
+            ];
+        }
+
         $guardado = $this->persistencia->registrar($nombre, $codigo, $estado);
 
         if (!$guardado) {
             return [
                 "ok" => false,
-                "mensaje" => "No se pudo registrar el material. Revisá si el código ya existe."
+                "mensaje" => "No se pudo registrar el material."
             ];
         }
 
@@ -49,5 +56,16 @@ class MaterialLogica
             "ok" => true,
             "mensaje" => "Material registrado correctamente."
         ];
+    }
+
+    public function cambiarEstado(int $id, string $estado): bool
+    {
+        $estadosPermitidos = ["disponible", "prestado"];
+
+        if ($id <= 0 || !in_array($estado, $estadosPermitidos, true)) {
+            return false;
+        }
+
+        return $this->persistencia->actualizarEstado($id, $estado);
     }
 }

@@ -59,6 +59,9 @@ $prestamosActivos = $prestamoLogica->listarPrestamosActivos();
     <title>SalonTech — Gestión de Materiales y Préstamos</title>
     <style>
         body { font-family: Arial, sans-serif; max-width: 1000px; margin: 24px auto; padding: 0 16px; }
+        nav { display: flex; gap: 12px; flex-wrap: wrap; background: #f4f6f8; padding: 10px 14px; border: 1px solid #d0d7de; margin-bottom: 16px; }
+        nav a { text-decoration: none; color: #0969da; font-weight: bold; }
+        nav a:hover { text-decoration: underline; }
         h1, h2 { margin-top: 24px; }
         table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
         th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
@@ -70,6 +73,14 @@ $prestamosActivos = $prestamoLogica->listarPrestamosActivos();
 </head>
 <body>
     <h1>SalonTech</h1>
+    <p>Sistema de gestión de materiales informáticos y préstamos estudiantiles.</p>
+
+    <nav aria-label="Menú principal">
+        <a href="#materiales">Materiales</a>
+        <a href="#estudiantes">Estudiantes</a>
+        <a href="#registrar-prestamo">Registrar Préstamo</a>
+        <a href="#prestamos-activos">Préstamos Activos</a>
+    </nav>
 
     <?php if ($mensaje !== null): ?>
         <div class="<?= $esExito ? 'alerta-ok' : 'alerta-err' ?>">
@@ -77,7 +88,7 @@ $prestamosActivos = $prestamoLogica->listarPrestamosActivos();
         </div>
     <?php endif; ?>
 
-    <h2>Registrar Material</h2>
+    <h2 id="materiales">Registrar Material</h2>
     <form method="POST">
         <input type="hidden" name="accion" value="registrar_material">
         <input type="text" name="nombre" placeholder="Nombre del material" required>
@@ -111,7 +122,7 @@ $prestamosActivos = $prestamoLogica->listarPrestamosActivos();
         </tbody>
     </table>
 
-    <h2>Registrar Estudiante</h2>
+    <h2 id="estudiantes">Registrar Estudiante</h2>
     <form method="POST">
         <input type="hidden" name="accion" value="registrar_estudiante">
         <input type="text" name="nombre" placeholder="Nombre completo" required>
@@ -142,7 +153,7 @@ $prestamosActivos = $prestamoLogica->listarPrestamosActivos();
         </tbody>
     </table>
 
-    <h2>Registrar Préstamo</h2>
+    <h2 id="registrar-prestamo">Registrar Préstamo</h2>
     <form method="POST">
         <input type="hidden" name="accion" value="registrar_prestamo">
         <select name="estudiante_id" required>
@@ -167,7 +178,7 @@ $prestamosActivos = $prestamoLogica->listarPrestamosActivos();
         <button type="submit">Prestar</button>
     </form>
 
-    <h2>Préstamos Activos</h2>
+    <h2 id="prestamos-activos">Préstamos Activos</h2>
     <table>
         <thead>
             <tr>

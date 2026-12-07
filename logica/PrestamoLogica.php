@@ -1,14 +1,17 @@
 <?php
 
 require_once __DIR__ . "/../persistencia/PrestamoPersistencia.php";
+require_once __DIR__ . "/../persistencia/MaterialPersistencia.php";
 
 class PrestamoLogica
 {
     private PrestamoPersistencia $persistencia;
+    private MaterialPersistencia $materialPersistencia;
 
     public function __construct()
     {
         $this->persistencia = new PrestamoPersistencia();
+        $this->materialPersistencia = new MaterialPersistencia();
     }
 
     public function listarPrestamosActivos(): array
@@ -34,14 +37,32 @@ class PrestamoLogica
             ];
         }
 
+        $material = $this->materialPersistencia->buscarPorId($materialId);
+
+        if (!$material) {
+            return [
+                "ok" => false,
+                "mensaje" => "El material seleccionado no existe."
+            ];
+        }
+
+        if (($material["estado"] ?? "") !== "disponible" || $this->persistencia->tienePrestamoActivo($materialId)) {
+            return [
+                "ok" => false,
+                "mensaje" => "El material seleccionado ya se encuentra prestado y no está disponible."
+            ];
+        }
+
         $guardado = $this->persistencia->registrar($estudianteId, $materialId, $fecha);
 
         if (!$guardado) {
             return [
                 "ok" => false,
-                "mensaje" => "No se pudo registrar el préstamo. Verificá que el estudiante y el material existan."
+                "mensaje" => "No se pudo registrar el préstamo."
             ];
         }
+
+        $this->materialPersistencia->actualizarEstado($materialId, "prestado");
 
         return [
             "ok" => true,
@@ -67,6 +88,15 @@ class PrestamoLogica
             ];
         }
 
+        $prestamo = $this->persistencia->obtenerPorId($prestamoId);
+
+        if (!$prestamo) {
+            return [
+                "ok" => false,
+                "mensaje" => "No se encontró el préstamo indicado."
+            ];
+        }
+
         $actualizado = $this->persistencia->marcarDevuelto($prestamoId, $fecha);
 
         if (!$actualizado) {
@@ -74,6 +104,10 @@ class PrestamoLogica
                 "ok" => false,
                 "mensaje" => "No se pudo registrar la devolución. Verificá que el préstamo esté activo."
             ];
+        }
+
+        if (!empty($prestamo["material_id"])) {
+            $this->materialPersistencia->actualizarEstado((int) $prestamo["material_id"], "disponible");
         }
 
         return [
